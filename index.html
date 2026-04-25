@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="auto">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Word Hunt Game</title>
+
+    <script src="https://getbootstrap.com/docs/5.3/assets/js/color-modes.js"></script>
+
+    <link href="https://getbootstrap.com/docs/5.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #fff9d6;
+            color: #284b63;
+        }
+
+        header {
+            background-color: #d8f3ff;
+            border-radius: 16px;
+        }
+
+        .top-box {
+            background-color: #fff1a8;
+            border: 2px solid #b9e8ff;
+            border-radius: 18px;
+        }
+
+        .game-box {
+            background-color: #e7f8ff;
+            border: 2px solid #ffe98a;
+            border-radius: 16px;
+        }
+
+        .word-box {
+            background-color: #fff6bd;
+            border: 2px solid #b9e8ff;
+            border-radius: 16px;
+        }
+
+        .letter-box {
+            width: 55px;
+            height: 55px;
+            font-size: 24px;
+            font-weight: bold;
+            background-color: white;
+            border: 2px solid #84cdee;
+            color: #284b63;
+            border-radius: 10px;
+        }
+
+        .letter-box:hover {
+            background-color: #fff6bd;
+        }
+
+        .btn-primary {
+            background-color: #84cdee;
+            border-color: #84cdee;
+            color: #284b63;
+            font-weight: bold;
+        }
+
+        .btn-primary:hover {
+            background-color: #6bbfe4;
+            border-color: #6bbfe4;
+        }
+
+        .btn-outline-secondary {
+            border-color: #84cdee;
+            color: #284b63;
+        }
+
+        .btn-outline-secondary:hover {
+            background-color: #84cdee;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-3">
+
+    <header class="py-3 px-3 border-bottom">
+        <div class="row align-items-center">
+            <div class="col-4">
+                <a class="link-secondary" href="#">Word Hunt</a>
+            </div>
+
+            <div class="col-4 text-center">
+                <h2>Word Hunt Game</h2>
+            </div>
+
+            <div class="col-4 text-end">
+                <button class="btn btn-outline-secondary" onclick="newGame()">New Game</button>
+            </div>
+        </div>
+    </header>
+
+</div>
+
+<main class="container mt-4">
+
+    <div class="top-box p-4 p-md-5 mb-4 text-center">
+        <h1 class="display-5 fst-italic">Can you find the words?</h1>
+        <p class="lead">Use the letters below and try to find as many words as you can.</p>
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-8">
+
+            <div class="game-box shadow-sm p-4 mb-4 text-center">
+                <h3>Your Letters</h3>
+
+                <div id="letters" class="d-flex justify-content-center gap-2 flex-wrap my-3"></div>
+
+                <input id="wordInput" class="form-control mb-3" placeholder="Type a word here">
+
+                <button class="btn btn-primary w-100" onclick="checkWord()">Check Word</button>
+
+                <p id="message" class="mt-3 fw-bold"></p>
+                <p id="score" class="fs-5">Score: 0</p>
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="word-box p-4 mb-3">
+                <h4>Words You Found</h4>
+                <ul id="foundWords" class="list-group mt-3"></ul>
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer class="py-5 text-center text-muted">
+    <p>Made with Bootstrap</p>
+</footer>
+
+<script>
+    const gameData = [
+        {
+            "letters": ["R", "M", "O", "A", "D", "E", "N"],
+            "words": ["dream", "read", "road", "made", "mean", "dear", "more", "name", "roam", "near"]
+        },
+        {
+            "letters": ["L", "A", "P", "S", "E", "T"],
+            "words": ["plate", "staple", "least", "past", "step", "late", "seat", "sale", "tale", "peas"]
+        },
+        {
+            "letters": ["C", "R", "A", "N", "E", "T"],
+            "words": ["trace", "react", "crate", "cane", "near", "earn", "rent", "tear", "care", "race"]
+        }
+    ];
+
+    let currentGame;
+    let score = 0;
+    let foundWords = [];
+
+    function newGame(){
+        const randomIndex = Math.floor(Math.random() * gameData.length);
+        currentGame = gameData[randomIndex];
+
+        score = 0;
+        foundWords = [];
+
+        document.getElementById("score").textContent = "Score: 0";
+        document.getElementById("message").textContent = "";
+        document.getElementById("wordInput").value = "";
+        document.getElementById("foundWords").innerHTML = "";
+
+        showLetters();
+    }
+
+    function showLetters(){
+        const lettersDiv = document.getElementById("letters");
+        lettersDiv.innerHTML = "";
+
+        for(let i = 0; i < currentGame.letters.length; i++){
+            const box = document.createElement("div");
+            box.className = "letter-box d-flex align-items-center justify-content-center";
+            box.textContent = currentGame.letters[i];
+            lettersDiv.appendChild(box);
+        }
+    }
+
+    function checkWord(){
+        const input = document.getElementById("wordInput");
+        const word = input.value.toLowerCase().trim();
+
+        if(word === ""){
+            showMessage("Type a word first.", "text-warning");
+            return;
+        }
+
+        if(foundWords.includes(word)){
+            showMessage("You already got that one.", "text-warning");
+        }else if(currentGame.words.includes(word)){
+            foundWords.push(word);
+            score += word.length;
+
+            document.getElementById("score").textContent = "Score: " + score;
+            addWord(word);
+            showMessage("Nice, that one counts!", "text-success");
+        }else{
+            showMessage("Not on the list, try another word.", "text-danger");
+        }
+
+        input.value = "";
+    }
+
+    function addWord(word){
+        const li = document.createElement("li");
+        li.className = "list-group-item";
+        li.textContent = word;
+        document.getElementById("foundWords").appendChild(li);
+    }
+
+    function showMessage(text, className){
+        const message = document.getElementById("message");
+        message.textContent = text;
+        message.className = "mt-3 fw-bold " + className;
+    }
+
+    newGame();
+</script>
+
+<script src="https://getbootstrap.com/docs/5.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
